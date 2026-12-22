@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cambridge pipeline</title>
-<meta name="claude:search" content="A dating and social planner for life around MIT and Harvard, styled like late-night transit signage. A warm dark street map of Cambridge shows numbered sign-style pins for upcoming events and standing spots, next to a cream ticket stub for the next event and a split-flap departures board of what is coming up. Side panels track people by stage and hold a blunt coach chat.">
+<meta name="claude:search" content="A dating and social planner for life around MIT and Harvard, styled like late-night transit signage. A warm dark street map of Cambridge shows numbered sign-style pins for upcoming events and standing spots, next to a cream ticket stub for the next event and a split-flap departures board of what is coming up. Side panels track people by stage, hold a blunt coach chat, and a Taste panel with a swipe deck that trains a small preference model, shows what it learned and tests itself on held-out swipes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ label.f{display:block;font-size:13px;font-weight:650;color:var(--mut);margin:12p
 .top>*{pointer-events:auto}
 .brand{display:flex;align-items:center;gap:10px;border-radius:6px;padding:6px 14px 6px 8px;min-height:48px}
 .brand b{font-family:var(--disp);font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1}
-.brand small{display:block;color:var(--mut);font-size:12px;line-height:1.1}
+.brand small{display:block;white-space:nowrap;color:var(--mut);font-size:12px;line-height:1.1}
 .sp{flex:1}
 .tb{display:flex;align-items:center;gap:8px;border-radius:6px;padding:4px;min-height:48px}
 .tb .lab{font-weight:700;font-size:14px;padding-right:6px}
@@ -174,7 +174,7 @@ details.taste{margin-top:8px}details.taste summary{color:var(--mut);font-size:13
 .dacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dacts .wide{grid-column:1/-1}
 .fb{display:flex;gap:8px;margin-top:8px}
-.fb button{flex:1}
+.fb{flex-wrap:wrap}.fb button{flex:1 1 30%}
 .fb button[aria-pressed=true]{background:var(--ink);color:#000}
 .fb button.no[aria-pressed=true]{background:var(--red);color:#fff}
 
@@ -254,6 +254,40 @@ dialog h2{margin:0;font-size:34px;text-transform:uppercase}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,20px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,10px)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 ::view-transition-old(poster),::view-transition-new(poster){animation-duration:.45s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+
+/* taste */
+.tcard{width:100%;margin-top:8px;min-height:56px;border-radius:6px;display:grid!important;grid-template-columns:1fr auto;text-align:left;justify-content:stretch!important}
+.tcard small{color:var(--mut);font-weight:500;font-size:13px}
+.deck{position:relative;height:300px;margin:12px 0}
+.dk{position:absolute;inset:0;background:var(--paper);color:var(--pink);border-radius:8px;padding:18px;display:flex;flex-direction:column;touch-action:none;cursor:grab;box-shadow:0 18px 40px #0007;transition:transform .35s var(--ease),opacity .35s;user-select:none;-webkit-user-select:none}
+.dk.back{transform:scale(.94) translateY(16px);opacity:.55;pointer-events:none}
+.dk.done{cursor:default;justify-content:center}
+.dk h3{font:800 clamp(34px,7vw,46px)/.95 var(--disp);text-transform:uppercase;margin:6px 0 10px}
+.dk p{margin:0;color:#4a3e35;font-size:16px}
+.dk .pct{font-size:13px;font-weight:700;color:#6d5f52}
+.dk .tg{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.dk .tg span{border:1.5px solid var(--pink);border-radius:3px;padding:2px 8px;font-size:13px;font-weight:700}
+.stamp{position:absolute;top:18px;font:900 30px/1 var(--disp);text-transform:uppercase;border:3px solid;padding:4px 10px;border-radius:4px;opacity:0;pointer-events:none}
+.stamp.y{right:18px;color:#2f7d3a;transform:rotate(10deg)}.stamp.n{left:18px;color:var(--red);transform:rotate(-10deg)}
+.dbtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.dprog{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin-top:4px}.dprog i{display:block;height:100%;background:var(--red);transition:width .5s var(--ease)}
+.lw{display:grid;grid-template-columns:minmax(0,150px) 1fr 40px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lb{position:relative;height:12px;background:linear-gradient(var(--line2),var(--line2)) 50% 0/1px 100% no-repeat}
+.lb i{position:absolute;top:2px;height:8px;background:var(--red);border-radius:2px;transition:width .6s var(--ease)}.lb i.neg{background:var(--mut)}
+.lb u{position:absolute;top:-2px;width:2px;height:16px;background:var(--ink);margin-left:-1px}
+.lw em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(36px,52px));gap:6px 10px;font-size:14px}.ev b{text-align:right;color:var(--mut);font-size:13px}.ev em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.ev span:nth-of-type(2),.ev span:nth-of-type(2)~em:nth-of-type(-n+2){color:var(--ink)}
+.curve{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:14px;padding-bottom:18px}
+.curve span{flex:1;background:var(--red);border-radius:3px 3px 0 0;position:relative;min-width:0}
+.curve i{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;font-style:normal;color:var(--mut)}
+.curve u{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;text-decoration:none;color:var(--dim)}
+.xp{background:var(--red);color:#fff;font-size:11px;padding:1px 5px;border-radius:3px;font-weight:700}
+.htags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.ht{border:1px solid var(--line2);background:none;color:var(--dim);border-radius:3px;min-height:32px;padding:0 9px;font-size:13px;font-weight:650}
+.htags:not(.all) .ht:not(.on):not(.fix){display:none}.ht.fix{border-style:dashed;color:var(--mut)}.ht.on{background:var(--ink);color:var(--pink);border-color:var(--ink)}
+.ht:disabled{cursor:default;opacity:.85}
+.mt{color:var(--redk);font-weight:700}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -269,6 +303,7 @@ dialog h2{margin:0;font-size:34px;text-transform:uppercase}
   <button class="ringb" id="ringb" aria-label="Weekly goal"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="16" fill="none" stroke="rgba(218,41,28,.22)" stroke-width="5"/><circle id="r1" cx="19" cy="19" r="16" fill="none" stroke="#da291c" stroke-width="5" stroke-linecap="round" transform="rotate(-90 19 19)" stroke-dasharray="100.5" stroke-dashoffset="100.5"/><circle cx="19" cy="19" r="9.5" fill="none" stroke="rgba(63,167,180,.22)" stroke-width="5"/><circle id="r2" cx="19" cy="19" r="9.5" fill="none" stroke="#3fa7b4" stroke-width="5" stroke-linecap="round" transform="rotate(-90 19 19)" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg><span class="rt"><b id="ringt">0 of 2 rooms</b><small id="rings">this week</small></span></button>
   <button class="ib" id="kb" aria-label="Search and commands" style="width:auto;padding:0 10px;gap:6px;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="lab">Search</span><span class="kbd">⌘K</span></button>
   <button class="ib" id="openPeople" aria-label="People" style="width:auto;padding:0 10px;gap:6px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.7c1.8.7 3 2.5 3.5 5.3"/></svg><span class="lab">People</span></button>
+  <button class="ib" id="openTaste" aria-label="Taste" style="width:auto;padding:0 10px;gap:6px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="lab">Taste</span></button>
   <button class="ib" id="openCoach" aria-label="Coach" style="width:auto;padding:0 10px;gap:6px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lab">Coach</span></button>
  </div>
 </div>
@@ -289,6 +324,7 @@ dialog h2{margin:0;font-size:34px;text-transform:uppercase}
     <label class="btn" for="flyer" id="drop">Drop a flyer<small>Screenshot to calendar</small></label>
     <button class="btn" id="findEv">Find more<small>Live MIT + Harvard search</small></button>
    </div>
+   <button class="btn tcard" id="openTaste2"><span>Teach it your taste<br><small>Swipe event types; it learns what you keep</small></span><small id="tprog"></small></button>
    <input type="file" id="flyer" accept="image/*" hidden>
    <details class="taste"><summary>What you rank for</summary><input id="taste" aria-label="What you rank for" value="MIT and Harvard grad students and alumni, ambitious, athletic and sporty; club sports socials, ski trips, races, mixers, parties, openings, socials with time to talk; under 30 min from Kendall"></details>
    <div class="res" id="flyerOut"></div>
@@ -327,6 +363,26 @@ dialog h2{margin:0;font-size:34px;text-transform:uppercase}
   <textarea id="q" rows="1" aria-label="Message the coach" placeholder="Paste a chat, rate an outfit, plan a date"></textarea>
   <button class="btn pri" id="send">Ask</button>
  </form>
+</section>
+
+<section class="panel" id="tastep" aria-label="Taste">
+ <div class="ph"><h2 class="hd">Taste</h2><button class="ib" data-close aria-label="Close">✕</button></div>
+ <div class="pb">
+  <div class="sh" style="margin-top:4px"><h3>Swipe</h3><span class="mut sm" id="dcount"></span></div>
+  <div class="dprog"><i id="dprogi"></i></div>
+  <div class="deck" id="deck"></div>
+  <div class="dbtn" id="dbtns"><button class="btn" id="dNo">Not for me</button><button class="btn" id="dLove">Love it</button><button class="btn pri" id="dYes">Keep</button></div>
+  <p class="mut sm" id="tsum" style="margin:12px 2px 0"></p>
+  <div class="sh"><h3>What it learned</h3><button class="btn s" id="tReset">Redo deck</button></div>
+  <div id="learned"></div>
+  <div class="sh"><h3>When you can't go</h3></div>
+  <div id="blkl"></div>
+  <form id="blkf" class="blkf"><div class="g2"><div><label class="f" for="b-name">Name</label><input id="b-name" placeholder="IAP classes"></div><div><label class="f" for="b-from">From</label><input id="b-from" type="date" required></div><div><label class="f" for="b-to">To</label><input id="b-to" type="date"></div><div><label class="f" for="b-st">Busy from</label><input id="b-st" type="time" value="09:00"></div><div><label class="f" for="b-en">Busy until</label><input id="b-en" type="time" value="17:00"></div><div><label class="f" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:30px"><input id="b-wk" type="checkbox" checked style="width:20px;min-height:20px"> Weekdays only</label></div></div><button class="btn s" style="margin-top:10px">Add busy window</button></form>
+  <div class="sh"><h3>Your picks, ranked</h3></div>
+  <div id="ranked"></div>
+  <div class="sh"><h3>Does it work?</h3></div>
+  <div id="evalb"></div>
+ </div>
 </section>
 
 <div id="palw" hidden><div class="scrim" id="palscrim"></div><div class="pal glass" role="dialog" aria-label="Search"><input id="palq" placeholder="Search events, spots, people, or type a command" autocomplete="off"><ul id="pall"></ul></div></div>
@@ -427,7 +483,7 @@ async function save(id,obj){items[id]=obj;renderAll();
  if(col){try{await col.doc(id).set(obj)}catch(e){toast('Could not save')}}else{try{localStorage.setItem('cp_items',JSON.stringify(items))}catch(e){}}}
 async function del(id){delete items[id];renderAll();
  if(col){try{await col.doc(id).delete()}catch(e){}}else{try{localStorage.setItem('cp_items',JSON.stringify(items))}catch(e){}}}
-function renderAll(){renderPeople();renderAudit();renderRing();drawUp();drawSpots()}
+function renderAll(){renderTaste();renderPeople();renderAudit();renderRing();drawUp();drawSpots()}
 document.querySelectorAll('.today').forEach(e=>e.textContent=new Date().toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}));
 
 /* ---------- time helpers ---------- */
@@ -553,16 +609,16 @@ function dirLink(loc){return `https://www.google.com/maps/search/?api=1&query=${
 function drawUp(){const pins=PIN.length?PIN:pinsList();
  $('upn').textContent=picks.length?picks.length+' in 3 weeks':'';
  const vis=picks.map((p,i)=>({p,i})).filter(({p})=>status(p).txt!=='Ended');
- const nx=vis.find(({p})=>fbOf(p.title)>=0);
+ const nx=vis.find(({p})=>fbOf(p.title)>=0&&!cantGo(p));
  if(nx){const {p,i}=nx;const d=new Date(p.start);const pn=pins.find(x=>x.k==='p'+i);
-  $('nextup').innerHTML=posterHTML({k:'p'+i,d,allDay:p.allDay,n:pn&&pn.n,title:p.title,st:status(p),label:'Next up',meta:(p.loc?p.loc.split(',')[0]:'Place to be confirmed'),
+  $('nextup').innerHTML=posterHTML({k:'p'+i,d,allDay:p.allDay,n:pn&&pn.n,title:p.title,st:status(p),label:'Next up · '+pctTxt(matchOf(p).p),meta:(p.loc?p.loc.split(',')[0]:'Place to be confirmed'),
    acts:`${pn?`<button type="button" data-fly="p${i}">Show on map</button>`:''}${p.loc?`<a href="${dirLink(p.loc)}" target="_blank" rel="noopener">Directions</a>`:''}`})}
  else $('nextup').innerHTML=picksLoaded?'':'<div class="skel" style="height:200px;border-radius:8px"></div>';
- drawFlap(vis);$('laterh').hidden=vis.length<=6;
+ drawFlap(vis);$('laterh').hidden=vis.length<=6;if(picksLoaded&&vis.length){logExposure(vis.map(x=>x.p.title));tagMissing(picks)}
  if(!picks.length){$('up').innerHTML=picksLoaded?`<div class="empty">Nothing on MIT picks in the next three weeks. Drop a flyer or find more below.</div>`:(mcp?'<div class="skel"></div><div class="skel"></div>':'<div class="empty">Your MIT picks calendar shows here once the Google Calendar connection is allowed.</div>');return}
  const groups=[];vis.slice(6).forEach(({p,i})=>{const d=new Date(p.start);const key=ymd(d);let g=groups.find(x=>x.key===key);if(!g)groups.push(g={key,d,rows:[]});g.rows.push([p,i])});
  $('up').innerHTML=groups.map(g=>`<div class="day"><h4>${dayLabel(g.d)}<small>${M[g.d.getMonth()]} ${g.d.getDate()}</small></h4>${g.rows.map(([p,i])=>{const d=new Date(p.start);const pn=pins.find(x=>x.k==='p'+i);const st=status(p);
-  return `<button class="row${sel==='p'+i?' on':''}${fbOf(p.title)<0?' skip':''}" data-k="p${i}"><span class="cv" style="background:${hue(p.title)}">${esc(mono(p.title))}</span><span><span class="t">${esc(p.title)}</span><span class="m">${st.live?'<i class="live-dot"></i>Live · ':''}${p.allDay?'All day':d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${p.loc?' · '+esc(p.loc.split(',')[0]):''}</span></span>${pn?`<span class="num">${pn.n}</span>`:'<span class="num off">off map</span>'}</button>`}).join('')}</div>`).join('')||'<div class="empty" hidden>Nothing else in the next three weeks.</div>'}
+  return `<button class="row${sel==='p'+i?' on':''}${fbOf(p.title)<0?' skip':''}" data-k="p${i}"><span class="cv" style="background:${hue(p.title)}">${esc(mono(p.title))}</span><span><span class="t">${esc(p.title)}</span><span class="m">${cantGo(p)?'<span class="mut">Can\'t go</span>':`<span class="mt">${Math.round(matchOf(p).p*100)}%</span>`} · ${st.live?'<i class="live-dot"></i>Live · ':''}${p.allDay?'All day':d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${p.loc?' · '+esc(p.loc.split(',')[0]):''}</span></span>${pn?`<span class="num">${pn.n}</span>`:'<span class="num off">off map</span>'}</button>`}).join('')}</div>`).join('')||'<div class="empty" hidden>Nothing else in the next three weeks.</div>'}
 $('sf').innerHTML=SF.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===sfil}">${l}</button>`).join('');
 $('sf').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfil=b.dataset.f;$('sf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSpots()};
 function drawSpots(){const f=SF.find(x=>x[0]===sfil);const pins=PIN.length?PIN:pinsList();
@@ -580,21 +636,23 @@ const IC={when:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
 function openDetail(k,o={}){const pins=PIN.length?PIN:pinsList();const pn=pins.find(x=>x.k===k);let html;
  if(k[0]==='p'){const p=picks[+k.slice(1)];if(!p)return;const d=new Date(p.start);const st=status(p);const v=fbOf(p.title);
   html=`<button class="back" data-back>‹ Tonight</button>${posterHTML({k,d,allDay:p.allDay,n:pn&&pn.n,title:p.title,st,label:'MIT picks',meta:dayLabel(d)+', '+d.toLocaleDateString([], {month:'short',day:'numeric'})+(p.loc?' · '+p.loc.split(',')[0]:'')})}
-  <div class="facts"><div class="fact">${IC.when}<div><b>${p.allDay?'All day':d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</b><div class="mut sm">${esc(st.txt)}</div></div></div>${p.loc?`<div class="fact">${IC.where}<div><b>${esc(p.loc.split(',')[0])}</b><div class="mut sm">${esc(p.loc)}</div></div></div>`:''}${p.desc?`<div class="fact">${IC.info}<div class="sm" style="white-space:pre-wrap">${esc(p.desc.slice(0,400))}</div></div>`:''}</div>
+  <div class="facts"><div class="fact">${IC.info}<div><b class="mt">${pctTxt(matchOf(p).p)}</b><div class="mut sm">${esc(matchOf(p).why||'No strong signal yet')}</div>${tagChips(p)}</div></div><div class="fact">${IC.when}<div><b>${p.allDay?'All day':d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</b><div class="mut sm">${esc(st.txt)}</div></div></div>${p.loc?`<div class="fact">${IC.where}<div><b>${esc(p.loc.split(',')[0])}</b><div class="mut sm">${esc(p.loc)}</div></div></div>`:''}${p.desc?`<div class="fact">${IC.info}<div class="sm" style="white-space:pre-wrap">${esc(p.desc.slice(0,400))}</div></div>`:''}</div>
   <div class="dacts">${pn?`<button class="btn pri" data-fly="${k}">Show on map</button>`:''}${p.loc?`<a class="btn${pn?'':' pri'}" href="${dirLink(p.loc)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
-  <div class="fb"><button class="btn" data-fbv="1" data-fbt="${esc(p.title)}" aria-pressed="${v>0}">Keep</button><button class="btn no" data-fbv="-1" data-fbt="${esc(p.title)}" aria-pressed="${v<0}">Not for me</button></div>`}
+  <div class="fb"><button class="btn" data-fbv="1" data-fbt="${esc(p.title)}" aria-pressed="${v>0}">Keep</button><button class="btn" data-fbv="3" data-fbt="${esc(p.title)}" aria-pressed="${v===3}">Like it, can't go</button><button class="btn no" data-fbv="-1" data-fbt="${esc(p.title)}" aria-pressed="${v<0}">Not for me</button></div>${clash(p)?`<p class="mut sm" style="margin:8px 2px 0">Clashes with ${esc(clash(p).name)}, so it is hidden from your ranked picks. That does not count against it.</p>`:''}`}
  else{const s=SPOTS[+k.slice(1)];if(!s)return;const v=fbOf(s.n);
   html=`<button class="back" data-back>‹ Tonight</button>${posterHTML({k,n:pn&&pn.n,title:s.n,st:{},kicker:s.t,label:'Standing spot',meta:s.w})}
-  <div class="facts"><div class="fact">${IC.info}<div style="font-size:15px">${esc(s.p)}</div></div></div>
+  <div class="facts"><div class="fact">${IC.info}<div style="font-size:15px">${esc(s.p)}</div></div><div class="fact">${IC.info}<div><b class="mt">${pctTxt(matchOf(spotO(s)).p)}</b><div class="mut sm">${esc(matchOf(spotO(s)).why||'No strong signal yet')}</div>${tagChips(spotO(s))}</div></div></div>
   <div class="dacts">${pn?`<button class="btn pri" data-fly="${k}">Show on map</button>`:''}${s.u?`<a class="btn" href="${s.u}" target="_blank" rel="noopener">Open site</a>`:''}</div>
   <div class="fb"><button class="btn" data-fbv="1" data-fbt="${esc(s.n)}" aria-pressed="${v>0}">Keep</button><button class="btn no" data-fbv="-1" data-fbt="${esc(s.n)}" aria-pressed="${v<0}">Not for me</button></div>`}
  vt(()=>{$('detail').innerHTML=html;$('home').hidden=true;$('detail').hidden=false;$('sc').scrollTop=0});
  select(k);if(o.fly!==false&&pn)flyToPin(k);if(!isDesk()&&snap<1)setSnap(1)}
 function closeDetail(){vt(()=>{$('detail').hidden=true;$('home').hidden=false;drawUp();drawSpots()});select(null)}
 $('detail').addEventListener('click',e=>{if(e.target.closest('[data-back]'))return closeDetail();
+ const fx=e.target.closest('[data-fix]');if(fx){const b=fx.parentNode;b.classList.toggle('all');fx.textContent=b.classList.contains('all')?'Done':'Fix tags';return}
+ const ht=e.target.closest('.ht[data-tk]');if(ht&&!ht.disabled){const box=ht.closest('.htags');const title=box.dataset.tt;const o=picks.find(p=>p.title===title)||SPOTS.map(spotO).find(x=>x.title===title)||{title};toggleTag(title,ht.dataset.tk,o);const k=sel;setTimeout(()=>{const nb=featOf(o);box.querySelectorAll('.ht[data-tk]').forEach(b=>{const kk=b.dataset.tk;const on=!!nb[kk]&&(kk!=='cost'||nb.cost>=.5);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const m=box.parentNode.querySelector('.mt');if(m){const mm=matchOf(o);m.textContent=pctTxt(mm.p);m.nextElementSibling.textContent=mm.why||'No strong signal yet'}},30);return}
  const f=e.target.closest('[data-fly]');if(f){flyToPin(f.dataset.fly);if(!isDesk())setSnap(0);return}
  const b=e.target.closest('[data-fbv]');if(b){const t=b.dataset.fbt,v=+b.dataset.fbv;const cur=fbOf(t);const nv=cur===v?0:v;save('fb_'+slug(t),{kind:'fb',title:t,v:nv,at:Date.now()});
-  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.fbv===nv));buildPins();toast(nv>0?'Kept. More like this.':nv<0?'Got it. Fewer like this.':'Cleared')}});
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.fbv===nv));buildPins();toast(nv===3?'Counted as a like. Left out of your plans.':nv>0?'Kept. More like this.':nv<0?'Got it. Fewer like this.':'Cleared')}});
 
 /* ---------- add events: flyer + search ---------- */
 async function addPick(ev,btn,note){if(!mcp){note.textContent='Calendar connection is not available in this view.';return}
@@ -625,7 +683,7 @@ async function findEvents(extra){const box=$('evs'),btn=$('findEv');
  try{const L=await sample.limits();const r=await sample.json(p,{webSearch:!!L.webSearch,modelTier:'default'});
   found=(Array.isArray(r)?r:r?.events||[]).filter(x=>x&&x.title).sort((a,b)=>(b.score||0)-(a.score||0));
   box.innerHTML=found.length?found.map((x,i)=>{const d=new Date((x.date||'')+'T12:00');const when=isNaN(d)?'':d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+(x.start?' '+x.start:'');
-   return `<div class="ri" style="animation-delay:${i*60}ms"><span class="score">${esc(x.score)}</span><div><b>${esc(x.title)}</b><div class="mut sm">${esc([when,x.where].filter(Boolean).join(' · '))}</div><div class="sm">${esc(x.why)}</div><div class="acts"><button class="btn s" data-add="${i}">Add to picks</button>${/^https:\/\//.test(x.url||'')?`<a class="btn s" href="${esc(x.url)}" target="_blank" rel="noopener">Event page</a>`:''}<span class="mut sm" id="fn${i}"></span></div></div></div>`}).join(''):'<p class="mut sm">Nothing solid in the next 10 days. Try again later or widen what you rank for.</p>';
+   return `<div class="ri" style="animation-delay:${i*60}ms"><span class="score">${esc(x.score)}</span><div><b>${esc(x.title)}</b><div class="mut sm">${esc([when,x.where].filter(Boolean).join(' · '))}</div><div class="sm">${esc(x.why)}</div><div class="sm mt" style="margin-top:4px">${(()=>{const m=matchOf({title:x.title,loc:x.where||'',desc:x.why||'',start:x.date?(x.date+'T'+(x.start||'19:00')):''});return pctTxt(m.p)+(m.why?' · '+esc(m.why):'')})()}</div><div class="acts"><button class="btn s" data-add="${i}">Add to picks</button>${/^https:\/\//.test(x.url||'')?`<a class="btn s" href="${esc(x.url)}" target="_blank" rel="noopener">Event page</a>`:''}<span class="mut sm" id="fn${i}"></span></div></div></div>`}).join(''):'<p class="mut sm">Nothing solid in the next 10 days. Try again later or widen what you rank for.</p>';
  }catch(x){box.innerHTML='<p class="mut sm">Search failed: '+esc(errMsg(x))+'</p>'}
  btn.disabled=false}
 $('findEv').onclick=()=>findEvents();
@@ -643,10 +701,11 @@ function loadPicks(){if(!mcp||!mcp.watchTool)return;const now=new Date(),end=new
 
 /* ---------- panels ---------- */
 let openPanel=null;
-function panel(id){['people','coach'].forEach(p=>$(p).classList.toggle('open',p===id));openPanel=id;
- if(id==='people')renderPeople(true);if(id==='coach'){renderAudit(true);setTimeout(()=>{$('cpb').scrollTop=$('cpb').scrollHeight},50)}}
+function panel(id){['people','coach','tastep'].forEach(p=>$(p).classList.toggle('open',p===id));openPanel=id;
+ if(id==='people')renderPeople(true);if(id==='tastep')renderTaste();if(id==='coach'){renderAudit(true);setTimeout(()=>{$('cpb').scrollTop=$('cpb').scrollHeight},50)}}
 $('openPeople').onclick=()=>panel(openPanel==='people'?null:'people');
 $('openCoach').onclick=()=>panel(openPanel==='coach'?null:'coach');
+$('openTaste').onclick=()=>panel(openPanel==='tastep'?null:'tastep');$('openTaste2').onclick=()=>panel('tastep');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>panel(null));
 function roll(el,to){const from=+el.dataset.v||0;el.dataset.v=to;if(RM||from===to){el.textContent=to;return}const t0=performance.now();
  const st=n=>{const q=Math.min(1,(n-t0)/700);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
@@ -772,6 +831,177 @@ function confetti(from){if(RM)return;const c=$('confetti'),x=c.getContext('2d');
  let ox=innerWidth/2,oy=innerHeight/3;if(from&&from.getBoundingClientRect){const r=from.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top}
  const C=['#da291c','#ffffff','#3fa7b4','#e9b86a','#8fbf6a'];const P=Array.from({length:90},()=>({x:ox,y:oy,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,r:Math.random()*6+3,c:C[Math.random()*C.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
  const t0=performance.now();const st=n=>{const t=n-t0;x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=Math.max(0,1-t/1600);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(t<1600)requestAnimationFrame(st);else x.clearRect(0,0,innerWidth,innerHeight)};requestAnimationFrame(st)}
+
+/* ---------- taste model ---------- */
+const spotO=s=>({title:s.n,loc:s.n+' '+(s.w||''),desc:s.p+' '+(s.t||'')});
+const FL={sport:'Sporty crowd',play:'You play, not watch',watch:'Watching a game',gala:'Gala or formal',party:'Party',dance:'Dancing',food:'Food or dinner',drinks:'Drinks or bar',arts:'Arts and culture',career:'Career or founders',talk:'Talk or lecture',learn:'Learning a skill',outdoor:'Outdoors',trip:'Trip away',dressy:'Dressed up',cost:'Pricey',small:'Small group',big:'Big crowd',mingle:'Time to mingle',seated:'Seated, watching',late:'Runs late',day:'Daytime',weekend:'Weekend',far:'Over 30 min from Kendall',mit:'MIT crowd',harv:'Harvard crowd',bschool:'HBS or Sloan crowd',open:'Open to the public',annual:'Once a year',recur:'Weekly or recurring',flagship:'Flagship, must-go',limited:'Limited spots',far_late:'Far and late',sport_mingle:'Sporty and social'};
+const FK=Object.keys(FL);
+const W0={sport:.8,play:.4,watch:.1,gala:.4,party:.4,dance:.2,food:.2,drinks:.2,arts:.1,career:.1,talk:-.4,learn:-.1,outdoor:.1,trip:.3,dressy:.2,cost:0,small:-.1,big:.2,mingle:.7,seated:-.5,late:.1,day:0,weekend:.1,far:-.5,mit:.3,harv:.3,bschool:.4,open:-.6,annual:.3,recur:-.1,flagship:.3,limited:.1,far_late:0,sport_mingle:0};
+const B0=-.6,SIG=.6,SIGB=1;
+const HT={sport:'sporty',play:'playing',watch:'spectating',gala:'gala',party:'party',dance:'dancing',food:'food',drinks:'drinks',arts:'arts',career:'career',talk:'talk',learn:'class',outdoor:'outdoors',trip:'trip',dressy:'dressy',cost:'pricey',small:'small',big:'bigcrowd',mingle:'mingle',seated:'seated',late:'late',day:'daytime',weekend:'weekend',far:'over30min',mit:'mit',harv:'harvard',bschool:'hbs-sloan',open:'public',annual:'annual',recur:'weekly',flagship:'flagship',limited:'limited',far_late:'far-and-late',sport_mingle:'sporty-social'};
+const DERIVED=['weekend','day','late','far','far_late','sport_mingle'];
+const cross=f=>{if(f.far&&f.late)f.far_late=1;else delete f.far_late;if(f.sport&&f.mingle)f.sport_mingle=1;else delete f.sport_mingle;return f};
+const DECK=[
+ ['Ski team après-ski','Club ski team back from the mountain, at a bar in Harvard Square.','sport play outdoor party drinks mingle weekend late harv mit','1'],
+ ['HBS holiday gala','Black tie, open bar, the whole MBA class.','gala party dressy big mingle bschool harv late weekend annual flagship limited','3'],
+ ['Faculty talk and reception','An hour of slides, then wine and cheese.','talk seated drinks mit harv','0'],
+ ['Sloan Wine Club tasting','Twelve people, six bottles, a sommelier.','food drinks small mingle bschool mit dressy limited','2'],
+ ['Co-ed volleyball league','Weekly intramural games, drinks after.','sport play small mingle mit drinks recur','0'],
+ ['Late-night club in Boston','Big room, loud music, out until 2.','party dance big late far open weekend','2'],
+ ['Harvard Art Museums after hours','DJ in the courtyard, galleries open late.','arts party mingle big harv late dressy','1'],
+ ['Kendall rooftop house party','A friend\'s building, friends of friends.','party drinks mingle late weekend mit','0'],
+ ['GSC ski weekend in Vermont','Three days, a bus of MIT grad students.','sport play trip outdoor weekend mit mingle big annual limited','2'],
+ ['Run club and brunch','5K along Memorial Drive, then pancakes.','sport play outdoor food day weekend small mingle mit recur','0'],
+ ['Founders mixer at the i-lab','Startup people, name tags, pitches.','career mingle harv bschool big drinks','0'],
+ ['Salsa social night','Free lesson at 8, open dancing after.','dance mingle learn late mit harv recur','1'],
+ ['Supper club for eight','Assigned seats, a long dinner, hosted by a Sloan student.','food small dressy bschool mit limited','2'],
+ ['Charity ball in Back Bay','Black-tie fundraiser, mostly young Boston professionals.','gala dressy big party late far open weekend annual','3'],
+ ['Pickleball and drinks','Round robin, mixed doubles, bar after.','sport play mingle drinks small mit harv','1'],
+ ['Climbing gym social','Bouldering, belay partners, pizza.','sport play small mingle food mit','1'],
+ ['Persian Yalda night','Cultural night with food, music and poetry.','arts food big mingle mit late annual','0'],
+ ['Trivia at the Muddy Charles','Teams of four at MIT\'s grad pub.','drinks small seated mit recur','0'],
+ ['Harvard–Yale tailgate','Morning beers by the stadium, then the game.','sport watch party drinks outdoor day weekend big harv annual flagship','0'],
+ ['Board game café night','Six people, a long table, Catan.','small seated food','0'],
+ ['Weekend hackathon','Teams build something from Friday to Sunday.','career learn seated weekend mit','0'],
+ ['Sailing on the Charles','An afternoon in small boats from the MIT pavilion.','sport play outdoor day small mit learn','0'],
+ ['Paint and wine night','Canvases, a teacher, a bottle each.','arts learn drinks seated small','1'],
+ ['Campus comedy show','Student stand-up, then the bar.','arts seated drinks mit harv late','0']
+].map(([t,d,tags,c])=>{const f={};tags.split(' ').forEach(k=>f[k]=1);f.cost=+c/3;return {t,d,f:cross(f)}});
+const DT=new Set(DECK.map(x=>x.t));
+const KW=[['sport',/\bski|snowboard|sail|run club|running|rowing|\bcrew\b|volley|climb|boulder|pickle|tennis|squash|soccer|basketball|hockey|league|\brace\b|\b5k\b|marathon|athlet|sport|yoga|hike|skat|swim|fitness|frisbee/],
+ ['watch',/watch party|game watch|tailgate|\bvs\.?\b|super bowl|spectat|the game\b/],['gala',/gala|\bball\b|formal|black[- ]tie|\bprom\b/],
+ ['party',/party|mixer|social|bash|happy hour|after dark|celebrat|reception|night\b/],['dance',/dance|salsa|tango|swing|bachata|ballroom|contra/],
+ ['food',/dinner|brunch|food|supper|tasting|potluck|feast|bbq|lunch|cook|yalda|chelleh/],['drinks',/wine|beer|\bpub\b|\bbar\b|cocktail|happy hour|brew|muddy/],
+ ['arts',/museum|\bart|gallery|film|theat|concert|music|comedy|poetry|opera|\bshow\b|oh,? mary|play\b/],['career',/founder|startup|pitch|network|career|recruit|i-lab|venture|entrepreneur/],
+ ['talk',/\btalk\b|lecture|seminar|panel|colloquium|keynote/],['learn',/course|class|workshop|lesson|crash course|\biap\b|session|pattern/],
+ ['outdoor',/hike|sail|\bski|outdoor|park|regatta|beach|river/],['trip',/\btrip\b|weekend away|retreat|getaway|wind tunnel/],['dressy',/gala|formal|black[- ]tie|cocktail attire|prom/],
+ ['small',/supper club|small group|dinner for|tasting|class|workshop|seminar|course/],['big',/gala|festival|party|fair|tailgate|concert|night\b|after dark|ball\b/],
+ ['mingle',/party|mixer|social|happy hour|tasting|after dark|\bpub\b|\bball\b|reception|gala|night\b/],['seated',/talk|film|theat|concert|\bshow\b|lecture|comedy|seminar|oh,? mary/],
+ ['mit',/\bmit\b|sloan|\bgsc\b|kendall|stata|walker|muddy|iap/],['harv',/harvard|\bhbs\b|\bhks\b|gsas|i-lab|artlab|lowell|lou'?s/],['bschool',/\bhbs\b|sloan|business school|\bmba\b/],
+ ['open',/citywide|open to the public|all ages|boston calling/],
+ ['annual',/annual|yearly|once a year|holiday|gala|\bball\b|yalda|chelleh|diwali|lunar new year|harvard.yale|tailgate|victory day|formal\b/],['recur',/weekly|every (mon|tue|wed|thu|fri|sat|sun)|league|recurring|series|sessions?\b|club night|trivia/],
+ ['flagship',/flagship|signature|biggest|the annual|harvard.yale|gala|\bball\b/],['limited',/limited|rsvp|waitlist|tickets|sold out|capacity|apply|lottery/]];
+const KEND=[42.3625,-71.0860];
+function featOf(o){const txt=[o.title,o.loc,o.desc].filter(Boolean).join(' ').toLowerCase();const tg=items['tg_'+slug(o.title)];const f={};
+ if(tg&&tg.f)Object.assign(f,tg.f);else{KW.forEach(([k,r])=>{if(r.test(txt))f[k]=1});if(f.sport&&!f.watch)f.play=1;const m=txt.match(/\$(\d+)/);if(m)f.cost=Math.min(1,+m[1]/90);else if(f.gala)f.cost=.8}
+ if(o.start){const d=new Date(o.start);if(!isNaN(d)){const w=d.getDay();f.weekend=(w===0||w===6||(w===5&&d.getHours()>=17))?1:0;if(!o.allDay){const h=d.getHours();f.day=h>=8&&h<17?1:0;const e=o.end?new Date(o.end):null;f.late=(e&&!isNaN(e)&&(e.getHours()>=23||e.getDate()!==d.getDate()))||h>=21?1:(f.late||0)}}}
+ const ll=geo(o.loc||o.title);if(ll){const km=Math.hypot((ll[0]-KEND[0])*111,(ll[1]-KEND[1])*82);f.far=km>5?1:0}else if(/boston|back bay|seaport|somerville|brookline|vermont|maine|nh\b/.test(txt))f.far=1;
+ return cross(f)}
+const sig=z=>1/(1+Math.exp(-z));
+let TM={w:{...W0},b:B0,n:0,v:Object.fromEntries(FK.map(k=>[k,SIG*SIG])),vb:SIGB*SIGB};
+function fit(X,iters=300){const w={...W0};let b=B0;const N=Math.max(1,X.length),lr=.3;
+ for(let it=0;it<iters&&X.length;it++){const g={};let gb=0;X.forEach(({f,y,wt})=>{let z=b;for(const k in f)z+=(w[k]||0)*f[k];const e=(sig(z)-y)*wt;gb+=e;for(const k in f)g[k]=(g[k]||0)+e*f[k]});
+  FK.forEach(k=>{w[k]-=lr*((g[k]||0)+(w[k]-W0[k])/(SIG*SIG))/N});b-=lr*(gb+(b-B0)/(SIGB*SIGB))/N}
+ const H={};let Hb=1/(SIGB*SIGB);FK.forEach(k=>H[k]=1/(SIG*SIG));X.forEach(({f,wt})=>{let z=b;for(const k in f)z+=(w[k]||0)*f[k];const q=sig(z)*(1-sig(z))*wt;Hb+=q;for(const k in f)H[k]+=q*f[k]*f[k]});
+ return {w,b,n:X.length,v:Object.fromEntries(FK.map(k=>[k,1/H[k]])),vb:1/Hb}}
+const HALF=90,SKIPW=.2,exam=pos=>Math.pow(1/(pos+1),.7);
+function trainSet(){const X=[],now=Date.now(),rated=new Set();
+ Object.values(items).forEach(x=>{if(x.kind!=='fb'||!x.v)return;rated.add(slug(x.title));const dk=DECK.find(d=>d.t===x.title);
+  const f=dk?dk.f:featOf(picks.find(p=>p.title===x.title)||SPOTS.map(spotO).find(s=>s.title===x.title)||{title:x.title,loc:x.loc||'',desc:x.desc||''});
+  const rec=x.at?Math.pow(.5,Math.max(0,now-x.at)/864e5/HALF):1;
+  X.push({f,y:x.v>0?1:0,wt:(x.v===2?2:1)*(dk?1:1.5)*rec,at:x.at||0,t:x.title,src:'rated'})});
+ const ex=items.exposures?.e||{};Object.entries(ex).forEach(([k,e])=>{if(rated.has(k)||!e.t||(e.n||0)<3)return;const p=picks.find(q=>q.title===e.t);if(p&&status(p).txt!=='Ended')return;
+  X.push({f:featOf(p||{title:e.t}),y:0,wt:SKIPW*exam(e.pos||0),at:Date.parse(e.last)||0,t:e.t,src:'skip'})});
+ return X.sort((a,b)=>a.at-b.at)}
+function train(){TM=fit(trainSet());return TM}
+const pr=(m,f)=>{let z=m.b;for(const k in f)z+=(m.w[k]||0)*f[k];return sig(z)};
+function rng(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+function thompson(seed){const r=rng(seed);const w={};FK.forEach(k=>w[k]=TM.w[k]+Math.sqrt(TM.v[k])*gauss(r));return {w,b:TM.b+Math.sqrt(TM.vb)*gauss(r)}}
+/* offline evaluation */
+function auc(ys,ps){const pos=[],neg=[];ys.forEach((y,i)=>(y?pos:neg).push(ps[i]));if(!pos.length||!neg.length)return null;let s=0;pos.forEach(a=>neg.forEach(b=>s+=a>b?1:a===b?.5:0));return s/(pos.length*neg.length)}
+function ll(ys,ps){return ys.reduce((s,y,i)=>{const p=Math.min(1-1e-6,Math.max(1e-6,ps[i]));return s-(y?Math.log(p):Math.log(1-p))},0)/Math.max(1,ys.length)}
+function ndcg(ys,ps,k){const o=ps.map((p,i)=>[p,ys[i]]).sort((a,b)=>b[0]-a[0]);const d=o.slice(0,k).reduce((s,[,y],i)=>s+y/Math.log2(i+2),0);const id=ys.slice().sort((a,b)=>b-a).slice(0,k).reduce((s,y,i)=>s+y/Math.log2(i+2),0);return id?d/id:null}
+function patk(ys,ps,k){const o=ps.map((p,i)=>[p,ys[i]]).sort((a,b)=>b[0]-a[0]).slice(0,k);return o.length?o.reduce((s,[,y])=>s+y,0)/o.length:null}
+const vec=f=>FK.map(k=>f[k]||0),cos=(a,b)=>{let d=0,x=0,y=0;a.forEach((v,i)=>{d+=v*b[i];x+=v*v;y+=b[i]*b[i]});return x&&y?d/Math.sqrt(x*y):0};
+function evaluate(){const X=trainSet().filter(x=>x.src==='rated');if(X.length<8)return null;const N=X.length,k0=Math.max(4,Math.floor(N*.3));
+ // prequential: predict each reaction from a model trained only on reactions before it
+ const M={model:[],prior:[],tag:[],sim:[],base:[],chrono:[]},ys=[];
+ for(let i=k0;i<N;i++){const tr=X.slice(0,i),x=X[i];ys.push(x.y);const m=fit(tr,200);M.model.push(pr(m,x.f));M.prior.push(pr({w:W0,b:B0},x.f));
+  const cnt={};tr.forEach(t=>{for(const k in t.f)cnt[k]=(cnt[k]||0)+(t.y?1:-1)*t.f[k]});let z=0;for(const k in x.f)z+=(cnt[k]||0)*x.f[k];M.tag.push(sig(z/Math.max(1,tr.length)*2));
+  const lk=tr.filter(t=>t.y).map(t=>vec(t.f));const c=lk.length?FK.map((_,j)=>lk.reduce((s,v)=>s+v[j],0)/lk.length):null;M.sim.push(c?(cos(vec(x.f),c)+1)/2:.5);
+  const br=(tr.reduce((s,t)=>s+t.y,0)+1)/(tr.length+2);M.base.push(br);M.chrono.push(1-(i-k0)/(N-k0+1)*.5)}
+ const K=Math.min(3,ys.length);
+ const rows=[['Model (prior + your swipes)','model'],['Prior only (your stated taste)','prior'],['Tag match (likes minus passes)','tag'],['Similarity to liked events','sim'],['Chronological (soonest first)','chrono'],['Base rate','base']].map(([n,k])=>k==='base'?{n:n+' (no ranking)',auc:null,ll:ll(ys,M[k]),p:null,g:null}:{n,auc:auc(ys,M[k]),ll:ll(ys,M[k]),p:patk(ys,M[k],K),g:ndcg(ys,M[k],K)});
+ const curve=[];const step=Math.max(1,Math.floor(N/9));for(let n=2;n<=N-3;n+=step){const tr=X.slice(0,n),te=X.slice(n);const m=fit(tr,150);const v=auc(te.map(x=>x.y),te.map(x=>pr(m,x.f)));if(v!=null)curve.push([n,v])}
+ return {n:N,test:ys.length,pos:ys.filter(Boolean).length,K,rows,curve}}
+/* tag agreement: Claude tags vs your corrections */
+function tagAgreement(){let tp=0,fp=0,fn=0,ev=0;Object.values(items).forEach(x=>{if(x.kind!=='tag'||!x.human||!x.llm)return;ev++;FK.filter(k=>!DERIVED.includes(k)&&k!=='cost').forEach(k=>{const a=!!x.llm[k],h=!!x.f[k];if(a&&h)tp++;else if(a)fp++;else if(h)fn++})});
+ if(!ev)return null;const P=tp/Math.max(1,tp+fp),Rc=tp/Math.max(1,tp+fn);return {ev,P,R:Rc,F:2*P*Rc/Math.max(1e-9,P+Rc)}}
+/* exposure log */
+let expo=null;function logExposure(list){if(!col)return;const d=today();expo=expo||{...(items.exposures?.e||{})};let ch=false;
+ list.forEach((t,pos)=>{const k=slug(t);const e=expo[k]||{t,n:0,first:d};if(e.last!==d){e.n++;e.last=d;e.pos=pos;expo[k]=e;ch=true}});
+ if(ch){clearTimeout(logExposure.t);logExposure.t=setTimeout(()=>{items.exposures={kind:'exposures',e:expo};col.doc('exposures').set(items.exposures).catch(()=>{})},2000)}}
+function score(f){return pr(TM,f)}
+function why(f){const c=FK.filter(k=>f[k]).map(k=>[k,TM.w[k]*f[k]]);const pos=c.filter(x=>x[1]>.12).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>FL[x[0]]);
+ const neg=c.filter(x=>x[1]<-.12).sort((a,b)=>a[1]-b[1]).slice(0,1).map(x=>{const l=FL[x[0]];return /^(MIT|HBS|Harvard)/.test(l)?l:l[0].toLowerCase()+l.slice(1)});return [pos.join(', '),neg.length?'but '+neg[0]:''].filter(Boolean).join(', ')}
+const matchOf=o=>{const f=featOf(o);return {p:score(f),why:why(f)}};
+const pctTxt=p=>Math.round(p*100)+'% match';
+let lastModel='';
+function persistModel(){if(!col)return;const r=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Math.round(v*100)/100]));
+ const s=Object.entries(TM.w).sort((a,b)=>b[1]-a[1]);const m={kind:'model',w:r(TM.w),v:r(TM.v),b:Math.round(TM.b*100)/100,n:TM.n,tags:HT,likes:s.filter(x=>x[1]>.2).slice(0,6).map(x=>FL[x[0]]),dislikes:s.filter(x=>x[1]<-.2).reverse().slice(0,6).map(x=>FL[x[0]]),
+  liked:Object.values(items).filter(x=>x.kind==='fb'&&x.v>0).map(x=>x.title).slice(-20),passed:Object.values(items).filter(x=>x.kind==='fb'&&x.v<0).map(x=>x.title).slice(-20)};
+ const j=JSON.stringify(m);if(j===lastModel)return;const prev=items.model;if(prev&&JSON.stringify({...prev,updated:undefined})===JSON.stringify({...m,updated:undefined})){lastModel=j;return}
+ lastModel=j;clearTimeout(persistModel.t);persistModel.t=setTimeout(()=>{items.model={...m,updated:new Date().toISOString()};col.doc('model').set(items.model).catch(()=>{})},1500)}
+/* Claude tags for real events */
+const tagTried=new Set();
+async function tagMissing(list){if(!sample||!col)return;const todo=list.filter(o=>o&&o.title&&!items['tg_'+slug(o.title)]&&!DT.has(o.title)&&!tagTried.has(o.title)).slice(0,12);if(!todo.length)return;todo.forEach(o=>tagTried.add(o.title));
+ const p=`Tag each event for a dating-and-social app used by an MIT grad student. Tags: ${FK.filter(k=>!DERIVED.includes(k)&&k!=='cost').map(k=>k+' = '+FL[k]).join('; ')}. Only use a tag when the event clearly has it. Also give cost from 0 (free) to 3 (over $80). Events:\n${todo.map((o,i)=>`${i}. ${o.title}${o.loc?' | '+o.loc:''}${o.desc?' | '+String(o.desc).slice(0,240).replace(/\s+/g,' '):''}`).join('\n')}\nReturn a JSON array of {"i":number,"tags":[tag keys],"cost":0-3}.`;
+ try{const r=await sample.json(p,{modelTier:'fast'});(Array.isArray(r)?r:r?.events||[]).forEach(x=>{const o=todo[+x.i];if(!o)return;const f={};(x.tags||[]).forEach(k=>{if(FK.includes(k))f[k]=1});f.cost=Math.max(0,Math.min(3,+x.cost||0))/3;
+  const id='tg_'+slug(o.title);items[id]={kind:'tag',title:o.title,f,llm:{...f},src:'claude'};col.doc(id).set(items[id]).catch(()=>{})});renderAll()}catch(e){}}
+/* deck UI */
+const swiped=t=>!!(items['fb_'+slug(t)]&&items['fb_'+slug(t)].v);
+function nextCard(){const left=DECK.filter(d=>!swiped(d.t));if(!left.length)return null;const done=DECK.length-left.length;if(done<3)return left[0];
+ return left.slice().sort((a,b)=>Math.abs(score(a.f)-.5)-Math.abs(score(b.f)-.5))[0]}
+function cardHTML(d,back){const tags=FK.filter(k=>d.f[k]&&k!=='cost').slice(0,4).map(k=>`<span>${esc(FL[k])}</span>`).join('');
+ return `<div class="dk${back?' back':''}" data-t="${esc(d.t)}"><span class="stamp y">Keep</span><span class="stamp n">Pass</span><span class="pct">It guesses ${Math.round(score(d.f)*100)}%</span><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="tg">${tags}</div></div>`}
+function renderTaste(){train();persistModel();const done=DECK.filter(d=>swiped(d.t)).length;$('tprog')&&($('tprog').textContent=done<DECK.length?done+' of '+DECK.length+' cards':'Learning from every Keep');
+ if(openPanel!=='tastep')return;renderBlk();
+ $('dprogi').style.width=(done/DECK.length*100)+'%';$('dcount').textContent=done<DECK.length?`Card ${done+1} of ${DECK.length}`:'Deck done';
+ const c=nextCard();const left=DECK.filter(d=>!swiped(d.t)&&d!==c);
+ $('deck').innerHTML=c?(left[0]?cardHTML(left[0],1):'')+cardHTML(c):`<div class="dk done"><h3>Deck done</h3><p>From here, every Keep or Not for me on a real event keeps training it. Open any pick to rate it.</p></div>`;
+ $('dbtns').hidden=!c;
+ $('tsum').textContent=`Trained on ${TM.n} reaction${TM.n===1?'':'s'}. It started from what you told me, and your taps move it from there.`;
+ const rows=FK.map(k=>[k,TM.w[k]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,12),mx=Math.max(1,...rows.map(r=>Math.abs(r[1])),...rows.map(r=>Math.abs(W0[r[0]])));
+ $('learned').innerHTML=rows.map(([k,v])=>`<div class="lw"><span>${esc(FL[k])}</span><span class="lb"><i class="${v<0?'neg':''}" style="${v<0?'right':'left'}:50%;width:${(Math.abs(v)/mx*50).toFixed(1)}%"></i><u style="left:${(50+W0[k]/mx*50).toFixed(1)}%" title="Where it started"></u></span><em>${v>0?'+':''}${v.toFixed(1)}</em></div>`).join('')+'<p class="mut sm" style="margin:8px 2px 0">Bar is what it learned; the tick is where it started from your stated taste.</p>';
+ const rk=rankPicks();
+ $('ranked').innerHTML=rk.length?rk.map(({p,i,m,ex})=>`<button class="row" data-k="p${i}"><span class="score">${Math.round(m.p*100)}</span><span><span class="t">${ex?'<b class="xp">Explore</b> ':''}${esc(p.title)}</span><span class="m">${esc(m.why||'No strong signal yet')}</span></span><span class="num off">${esc(dayLabel(new Date(p.start)))}</span></button>`).join('')+'<p class="mut sm" style="margin:8px 2px 0">Ranked by expected match. One Explore pick is chosen by Thompson sampling, so it still tests things it is unsure about.</p>':'<div class="empty">Your MIT picks show here once the calendar loads.</div>';
+ const E=evaluate(),A=tagAgreement();
+ $('evalb').innerHTML=(E?`<p class="mut sm" style="margin:0 2px 8px">Time-based test on your last ${E.test} of ${E.n} reactions (${E.pos} yes). Each one is predicted by a model trained only on reactions before it.</p><div class="ev"><span></span><b>AUC</b><b>Log loss</b><b>P@${E.K}</b><b>NDCG</b>${E.rows.map(r=>`<span>${esc(r.n)}</span><em>${r.auc==null?'–':r.auc.toFixed(2)}</em><em>${r.ll.toFixed(2)}</em><em>${r.p==null?'–':r.p.toFixed(2)}</em><em>${r.g==null?'–':r.g.toFixed(2)}</em>`).join('')}</div>
+  ${E.curve.length>1?`<div class="curve" aria-label="Learning curve">${E.curve.map(([n,a])=>`<span style="height:${Math.max(4,(a-.3)/.7*100).toFixed(0)}%" title="${n} swipes: AUC ${a.toFixed(2)}"><i>${a.toFixed(2)}</i><u>${n}</u></span>`).join('')}</div><p class="mut sm" style="margin:4px 2px 0">Learning curve: train on your first N reactions, AUC on everything after. No random splits, so it never peeks at the future.</p>`:''}`
+  :'<p class="mut sm" style="margin:0 2px">Needs at least 8 reactions. Do part of the deck first.</p>')
+  +(A?`<p class="sm" style="margin:12px 2px 0">Tag accuracy against your corrections, ${A.ev} event${A.ev>1?'s':''}: precision ${A.P.toFixed(2)}, recall ${A.R.toFixed(2)}, F1 ${A.F.toFixed(2)}.</p>`:'<p class="mut sm" style="margin:12px 2px 0">Tag accuracy shows once you fix the tags on a few events.</p>')}
+function rankPicks(){const rk=picks.map((p,i)=>({p,i,m:matchOf(p)})).filter(x=>status(x.p).txt!=='Ended'&&fbOf(x.p.title)>=0&&!cantGo(x.p)).sort((a,b)=>b.m.p-a.m.p);
+ if(rk.length>4){const ts=thompson(hash(today()));let best=null,bv=-1;rk.slice(3).forEach(x=>{const v=pr(ts,featOf(x.p));if(v>bv){bv=v;best=x}});if(best){best.ex=1;rk.splice(rk.indexOf(best),1);rk.splice(3,0,best)}}
+ return rk}
+function swipe(v){const c=nextCard();if(!c)return;const el=$('deck').querySelector('.dk:not(.back)');
+ const go=()=>save('fb_'+slug(c.t),{kind:'fb',title:c.t,v,deck:true,at:Date.now()});
+ if(el&&!RM){el.style.transition='transform .3s var(--ease),opacity .3s';el.style.transform=v<0?'translateX(-130%) rotate(-14deg)':v>1?'translateY(-120%) scale(.9)':'translateX(130%) rotate(14deg)';el.style.opacity=0;setTimeout(go,220)}else go()}
+{let x0=null,el=null,dx=0;const dk=$('deck');
+ dk.addEventListener('pointerdown',e=>{el=e.target.closest('.dk:not(.back):not(.done)');if(!el)return;x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+ dk.addEventListener('pointermove',e=>{if(x0===null||!el)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;el.querySelector('.y').style.opacity=Math.max(0,dx/90);el.querySelector('.n').style.opacity=Math.max(0,-dx/90)});
+ const end=()=>{if(x0===null||!el)return;x0=null;if(Math.abs(dx)>90)swipe(dx>0?1:-1);else{el.style.transition='';el.style.transform='';el.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}el=null};
+ dk.addEventListener('pointerup',end);dk.addEventListener('pointercancel',end)}
+$('dNo').onclick=()=>swipe(-1);$('dYes').onclick=()=>swipe(1);$('dLove').onclick=()=>swipe(2);
+$('blkf').onsubmit=e=>{e.preventDefault();const days=$('b-wk').checked?[1,2,3,4,5]:[];const b={name:$('b-name').value.trim()||'Busy',from:$('b-from').value,to:$('b-to').value||$('b-from').value,days,start:$('b-st').value||'00:00',end:$('b-en').value||'23:59'};if(!b.from)return;save('blackouts',{kind:'blackouts',list:[...blk(),b]});toast('Saved. Clashing picks are hidden.')};
+$('blkl').onclick=e=>{const b=e.target.closest('[data-rmb]');if(!b)return;const l=blk().slice();l.splice(+b.dataset.rmb,1);save('blackouts',{kind:'blackouts',list:l})};
+$('tReset').onclick=()=>{if(!confirm('Clear the deck swipes and start the deck again? Your Keep and Not for me on real events stay.'))return;DECK.forEach(d=>{if(items['fb_'+slug(d.t)])del('fb_'+slug(d.t))})};
+$('ranked').onclick=e=>{const r=e.target.closest('.row[data-k]');if(r){panel(null);openDetail(r.dataset.k)}};
+addEventListener('keydown',e=>{if(openPanel!=='tastep'||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowLeft')swipe(-1);if(e.key==='ArrowRight')swipe(1);if(e.key==='ArrowUp'){e.preventDefault();swipe(2)}});
+
+/* availability: a hard filter, not something the model learns */
+const blk=()=>items.blackouts?.list||[];
+function clash(p){if(!p||!p.start)return null;const d=new Date(p.start);if(isNaN(d))return null;const e=p.end?new Date(p.end):new Date(d.getTime()+2*36e5);const ds=ymd(d);
+ for(const b of blk()){if(ds<b.from||ds>b.to)continue;if(b.days&&b.days.length&&!b.days.includes(d.getDay()))continue;if(p.allDay)return b;
+  const [h1,m1]=(b.start||'00:00').split(':').map(Number),[h2,m2]=(b.end||'23:59').split(':').map(Number);const bs=new Date(d);bs.setHours(h1,m1,0,0);const be=new Date(d);be.setHours(h2,m2,0,0);if(d<be&&e>bs)return b}
+ return null}
+const cantGo=p=>fbOf(p.title)===3||!!clash(p);
+function renderBlk(){const l=blk();$('blkl').innerHTML=l.length?l.map((b,i)=>`<div class="ar"><div><b>${esc(b.name||'Busy')}</b><small>${esc(b.from)} to ${esc(b.to)}${b.days&&b.days.length===5&&!b.days.includes(0)&&!b.days.includes(6)?', weekdays':''}, ${esc(b.start||'00:00')}–${esc(b.end||'23:59')} · hides ${picks.filter(p=>{const c=clash(p);return c&&c.name===b.name}).length} pick(s)</small></div><button class="btn s" data-rmb="${i}">Remove</button></div>`).join(''):'<p class="mut sm" style="margin:0 2px">None yet. Add a fixed schedule, like IAP classes, so clashing events are hidden without counting against them.</p>'}
+/* hashtags on an event: view and correct */
+function tagChips(o){const f=featOf(o);return `<div class="htags" data-tt="${esc(o.title)}"><button type="button" class="ht fix" data-fix>Fix tags</button>${FK.map(k=>{const on=!!f[k]&&(k!=='cost'||f.cost>=.5);const der=DERIVED.includes(k);return on||!der?`<button type="button" class="ht${on?' on':''}" data-tk="${k}" ${der?'disabled title="From the date and place"':''} aria-pressed="${on}">#${HT[k]}</button>`:''}).join('')}</div>`}
+function toggleTag(title,k,o){const id='tg_'+slug(title);const cur=items[id];const base=featOf(o);const f={...(cur?cur.f:base)};DERIVED.forEach(d=>delete f[d]);
+ if(k==='cost')f.cost=(f.cost||0)>=.5?0:.67;else if(f[k])delete f[k];else f[k]=1;
+ const llm=cur?.llm||Object.fromEntries(Object.entries(base).filter(([kk])=>!DERIVED.includes(kk)));save(id,{kind:'tag',title,f,llm,src:cur?.src||'rules',human:true,at:Date.now()})}
 
 /* ---------- boot ---------- */
 try{items=JSON.parse(localStorage.getItem('cp_items')||'{}')}catch(e){}
