@@ -288,6 +288,18 @@ dialog h2{margin:0;font-size:34px;text-transform:uppercase}
 .htags:not(.all) .ht:not(.on):not(.fix){display:none}.ht.fix{border-style:dashed;color:var(--mut)}.ht.on{background:var(--ink);color:var(--pink);border-color:var(--ink)}
 .ht:disabled{cursor:default;opacity:.85}
 .mt{color:var(--redk);font-weight:700}
+
+/* onboarding */
+.ob{position:fixed;inset:0;z-index:15;overflow-y:auto;display:flex;justify-content:center;background:radial-gradient(120% 60% at 50% 0%,rgba(218,41,28,.2),transparent 60%),var(--bg)}
+.obin{width:min(480px,100%);padding:max(18px,env(safe-area-inset-top)) 16px 32px;display:flex;flex-direction:column;gap:12px}
+.obhd{display:flex;align-items:center;gap:10px}.obhd b{font:800 20px/1 var(--disp);text-transform:uppercase;flex:1}
+.ob h1{font:800 clamp(42px,11vw,60px)/.9 var(--disp);text-transform:uppercase;margin:12px 0 0}
+.ob .lede{color:var(--mut);margin:0;font-size:16px}
+#obdeck{height:min(50vh,380px);margin:8px 0 4px}
+#obdone h2{font:800 clamp(40px,10vw,56px)/.9 var(--disp);text-transform:uppercase;margin:16px 0 6px}
+.obl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.obl span{background:var(--ink);color:var(--pink);border-radius:3px;padding:4px 9px;font-weight:700;font-size:14px}
+.obl.neg span{background:none;color:var(--mut);border:1px solid var(--line2)}
+.obacts{display:grid;gap:8px;margin-top:16px}.obacts .btn{min-height:52px;font-size:16px}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -385,6 +397,21 @@ dialog h2{margin:0;font-size:34px;text-transform:uppercase}
  </div>
 </section>
 
+<section id="ob" class="ob" hidden aria-label="Set your taste">
+ <div class="obin">
+  <div class="obhd"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#da291c"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#f3e9d6" stroke-width="2"/><path d="M16 22.2s-5.6-3.3-5.6-7.3a3 3 0 0 1 5.6-1.6 3 3 0 0 1 5.6 1.6c0 4-5.6 7.3-5.6 7.3z" fill="#f3e9d6"/></svg><b>Cambridge pipeline</b><span class="mut sm" id="obcount"></span></div>
+  <div class="dprog"><i id="obprog"></i></div>
+  <div id="obstage">
+   <h1>What's your scene?</h1>
+   <p class="lede">Swipe 12 kinds of MIT and Harvard events. Your picks are ranked from how you swipe.</p>
+   <div class="deck" id="obdeck"></div>
+   <div class="dbtn"><button class="btn" data-sw="-1">Not for me</button><button class="btn" data-sw="2">Love it</button><button class="btn pri" data-sw="1">Keep</button></div>
+   <p class="mut sm" style="margin:0;text-align:center">Drag the card, or use the arrow keys.</p>
+  </div>
+  <div id="obdone" hidden></div>
+ </div>
+</section>
+
 <div id="palw" hidden><div class="scrim" id="palscrim"></div><div class="pal glass" role="dialog" aria-label="Search"><input id="palq" placeholder="Search events, spots, people, or type a command" autocomplete="off"><ul id="pall"></ul></div></div>
 
 <dialog id="pd"><form id="pf" method="dialog">
@@ -455,7 +482,7 @@ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 const CVC=['#da291c','#b8572a','#2f8b96','#7d5a43','#a63d57','#56724a'];
 const AVC=['#da291c','#2f8b96','#b8572a','#8a6a2c','#6b5d55','#a63d57'];
 const GOAL={rooms:2,convos:6};
-const PICKS="YOUR_CALENDAR_ID@group.calendar.google.com";
+const PICKS="PLACEHOLDER_PICKS_CALENDAR_ID";
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -915,7 +942,7 @@ function trainSet(){const X=[],now=Date.now(),rated=new Set();
  Object.values(items).forEach(x=>{if(x.kind!=='fb'||!x.v)return;rated.add(slug(x.title));const dk=DECK.find(d=>d.t===x.title);
   const f=dk?dk.f:featOf(picks.find(p=>p.title===x.title)||SPOTS.map(spotO).find(s=>s.title===x.title)||{title:x.title,loc:x.loc||'',desc:x.desc||''});
   const rec=x.at?Math.pow(.5,Math.max(0,now-x.at)/864e5/HALF):1;
-  X.push({f,y:x.v>0?1:0,wt:(x.v===2?2:1)*(dk?1:1.5)*rec,at:x.at||0,t:x.title,src:'rated'})});
+  X.push({f,y:x.v>0?1:0,wt:(x.v===2?2:1)*(dk?1:1.5)*rec,at:x.at||0,t:x.title,src:'rated',deck:!!dk})});
  const ex=items.exposures?.e||{};Object.entries(ex).forEach(([k,e])=>{if(rated.has(k)||!e.t||(e.n||0)<3)return;const p=picks.find(q=>q.title===e.t);if(p&&status(p).txt!=='Ended')return;
   X.push({f:featOf(p||{title:e.t}),y:0,wt:SKIPW*exam(e.pos||0),at:Date.parse(e.last)||0,t:e.t,src:'skip'})});
  return X.sort((a,b)=>a.at-b.at)}
@@ -930,16 +957,16 @@ function ll(ys,ps){return ys.reduce((s,y,i)=>{const p=Math.min(1-1e-6,Math.max(1
 function ndcg(ys,ps,k){const o=ps.map((p,i)=>[p,ys[i]]).sort((a,b)=>b[0]-a[0]);const d=o.slice(0,k).reduce((s,[,y],i)=>s+y/Math.log2(i+2),0);const id=ys.slice().sort((a,b)=>b-a).slice(0,k).reduce((s,y,i)=>s+y/Math.log2(i+2),0);return id?d/id:null}
 function patk(ys,ps,k){const o=ps.map((p,i)=>[p,ys[i]]).sort((a,b)=>b[0]-a[0]).slice(0,k);return o.length?o.reduce((s,[,y])=>s+y,0)/o.length:null}
 const vec=f=>FK.map(k=>f[k]||0),cos=(a,b)=>{let d=0,x=0,y=0;a.forEach((v,i)=>{d+=v*b[i];x+=v*v;y+=b[i]*b[i]});return x&&y?d/Math.sqrt(x*y):0};
-function evaluate(){const X=trainSet().filter(x=>x.src==='rated');if(X.length<8)return null;const N=X.length,k0=Math.max(4,Math.floor(N*.3));
+function evaluate(){const X=trainSet().filter(x=>x.src==='rated');const RI=X.map((x,i)=>i).filter(i=>!X[i].deck&&i>=3);if(RI.length<5)return null;const N=X.length;
  // prequential: predict each reaction from a model trained only on reactions before it
  const M={model:[],prior:[],tag:[],sim:[],base:[],chrono:[]},ys=[];
- for(let i=k0;i<N;i++){const tr=X.slice(0,i),x=X[i];ys.push(x.y);const m=fit(tr,200);M.model.push(pr(m,x.f));M.prior.push(pr({w:W0,b:B0},x.f));
+ for(const i of RI){const tr=X.slice(0,i),x=X[i];ys.push(x.y);const m=fit(tr,200);M.model.push(pr(m,x.f));M.prior.push(pr({w:W0,b:B0},x.f));
   const cnt={};tr.forEach(t=>{for(const k in t.f)cnt[k]=(cnt[k]||0)+(t.y?1:-1)*t.f[k]});let z=0;for(const k in x.f)z+=(cnt[k]||0)*x.f[k];M.tag.push(sig(z/Math.max(1,tr.length)*2));
   const lk=tr.filter(t=>t.y).map(t=>vec(t.f));const c=lk.length?FK.map((_,j)=>lk.reduce((s,v)=>s+v[j],0)/lk.length):null;M.sim.push(c?(cos(vec(x.f),c)+1)/2:.5);
-  const br=(tr.reduce((s,t)=>s+t.y,0)+1)/(tr.length+2);M.base.push(br);M.chrono.push(1-(i-k0)/(N-k0+1)*.5)}
+  const br=(tr.reduce((s,t)=>s+t.y,0)+1)/(tr.length+2);M.base.push(br);M.chrono.push(1-RI.indexOf(i)/(RI.length+1)*.5)}
  const K=Math.min(3,ys.length);
  const rows=[['Model (prior + your swipes)','model'],['Prior only (your stated taste)','prior'],['Tag match (likes minus passes)','tag'],['Similarity to liked events','sim'],['Chronological (soonest first)','chrono'],['Base rate','base']].map(([n,k])=>k==='base'?{n:n+' (no ranking)',auc:null,ll:ll(ys,M[k]),p:null,g:null}:{n,auc:auc(ys,M[k]),ll:ll(ys,M[k]),p:patk(ys,M[k],K),g:ndcg(ys,M[k],K)});
- const curve=[];const step=Math.max(1,Math.floor(N/9));for(let n=2;n<=N-3;n+=step){const tr=X.slice(0,n),te=X.slice(n);const m=fit(tr,150);const v=auc(te.map(x=>x.y),te.map(x=>pr(m,x.f)));if(v!=null)curve.push([n,v])}
+ const curve=[];const step=Math.max(1,Math.floor(N/9));for(let n=2;n<=N-3;n+=step){const tr=X.slice(0,n),te=X.slice(n).filter(x=>!x.deck);if(te.length<3)continue;const m=fit(tr,150);const v=auc(te.map(x=>x.y),te.map(x=>pr(m,x.f)));if(v!=null)curve.push([n,v])}
  return {n:N,test:ys.length,pos:ys.filter(Boolean).length,K,rows,curve}}
 /* tag agreement: Claude tags vs your corrections */
 function tagAgreement(){let tp=0,fp=0,fn=0,ev=0;Object.values(items).forEach(x=>{if(x.kind!=='tag'||!x.human||!x.llm)return;ev++;FK.filter(k=>!DERIVED.includes(k)&&k!=='cost').forEach(k=>{const a=!!x.llm[k],h=!!x.f[k];if(a&&h)tp++;else if(a)fp++;else if(h)fn++})});
@@ -971,7 +998,7 @@ function nextCard(){const left=DECK.filter(d=>!swiped(d.t));if(!left.length)retu
  return left.slice().sort((a,b)=>Math.abs(score(a.f)-.5)-Math.abs(score(b.f)-.5))[0]}
 function cardHTML(d,back){const tags=FK.filter(k=>d.f[k]&&k!=='cost').slice(0,4).map(k=>`<span>${esc(FL[k])}</span>`).join('');
  return `<div class="dk${back?' back':''}" data-t="${esc(d.t)}"><span class="stamp y">Keep</span><span class="stamp n">Pass</span><span class="pct">It guesses ${Math.round(score(d.f)*100)}%</span><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p><div class="tg">${tags}</div></div>`}
-function renderTaste(){train();persistModel();const done=DECK.filter(d=>swiped(d.t)).length;$('tprog')&&($('tprog').textContent=done<DECK.length?done+' of '+DECK.length+' cards':'Learning from every Keep');
+function renderTaste(){train();persistModel();renderOb();const done=DECK.filter(d=>swiped(d.t)).length;$('tprog')&&($('tprog').textContent=done<DECK.length?done+' of '+DECK.length+' cards':'Learning from every Keep');
  if(openPanel!=='tastep')return;renderBlk();
  $('dprogi').style.width=(done/DECK.length*100)+'%';$('dcount').textContent=done<DECK.length?`Card ${done+1} of ${DECK.length}`:'Deck done';
  const c=nextCard();const left=DECK.filter(d=>!swiped(d.t)&&d!==c);
@@ -983,28 +1010,48 @@ function renderTaste(){train();persistModel();const done=DECK.filter(d=>swiped(d
  const rk=rankPicks();
  $('ranked').innerHTML=rk.length?rk.map(({p,i,m,ex})=>`<button class="row" data-k="p${i}"><span class="score">${Math.round(m.p*100)}</span><span><span class="t">${ex?'<b class="xp">Explore</b> ':''}${esc(p.title)}</span><span class="m">${esc(m.why||'No strong signal yet')}</span></span><span class="num off">${esc(dayLabel(new Date(p.start)))}</span></button>`).join('')+'<p class="mut sm" style="margin:8px 2px 0">Ranked by expected match. One Explore pick is chosen by Thompson sampling, so it still tests things it is unsure about.</p>':'<div class="empty">Your MIT picks show here once the calendar loads.</div>';
  const E=evaluate(),A=tagAgreement();
- $('evalb').innerHTML=(E?`<p class="mut sm" style="margin:0 2px 8px">Time-based test on your last ${E.test} of ${E.n} reactions (${E.pos} yes). Each one is predicted by a model trained only on reactions before it.</p><div class="ev"><span></span><b>AUC</b><b>Log loss</b><b>P@${E.K}</b><b>NDCG</b>${E.rows.map(r=>`<span>${esc(r.n)}</span><em>${r.auc==null?'–':r.auc.toFixed(2)}</em><em>${r.ll.toFixed(2)}</em><em>${r.p==null?'–':r.p.toFixed(2)}</em><em>${r.g==null?'–':r.g.toFixed(2)}</em>`).join('')}</div>
-  ${E.curve.length>1?`<div class="curve" aria-label="Learning curve">${E.curve.map(([n,a])=>`<span style="height:${Math.max(4,(a-.3)/.7*100).toFixed(0)}%" title="${n} swipes: AUC ${a.toFixed(2)}"><i>${a.toFixed(2)}</i><u>${n}</u></span>`).join('')}</div><p class="mut sm" style="margin:4px 2px 0">Learning curve: train on your first N reactions, AUC on everything after. No random splits, so it never peeks at the future.</p>`:''}`
-  :'<p class="mut sm" style="margin:0 2px">Needs at least 8 reactions. Do part of the deck first.</p>')
+ $('evalb').innerHTML=(E?`<p class="mut sm" style="margin:0 2px 8px">Tested on your ${E.test} reactions to real events (${E.pos} yes), never on deck swipes. Each one is predicted by a model trained only on what came before it, deck included.</p><div class="ev"><span></span><b>AUC</b><b>Log loss</b><b>P@${E.K}</b><b>NDCG</b>${E.rows.map(r=>`<span>${esc(r.n)}</span><em>${r.auc==null?'–':r.auc.toFixed(2)}</em><em>${r.ll.toFixed(2)}</em><em>${r.p==null?'–':r.p.toFixed(2)}</em><em>${r.g==null?'–':r.g.toFixed(2)}</em>`).join('')}</div>
+  ${E.curve.length>1?`<div class="curve" aria-label="Learning curve">${E.curve.map(([n,a])=>`<span style="height:${Math.max(4,(a-.3)/.7*100).toFixed(0)}%" title="${n} swipes: AUC ${a.toFixed(2)}"><i>${a.toFixed(2)}</i><u>${n}</u></span>`).join('')}</div><p class="mut sm" style="margin:4px 2px 0">Learning curve: train on your first N reactions, AUC on real events after that. No random splits, so it never peeks at the future.</p>`:''}`
+  :'<p class="mut sm" style="margin:0 2px">Needs at least 5 Keep or Not for me taps on real events. Deck swipes train it but are not counted as a test.</p>')
   +(A?`<p class="sm" style="margin:12px 2px 0">Tag accuracy against your corrections, ${A.ev} event${A.ev>1?'s':''}: precision ${A.P.toFixed(2)}, recall ${A.R.toFixed(2)}, F1 ${A.F.toFixed(2)}.</p>`:'<p class="mut sm" style="margin:12px 2px 0">Tag accuracy shows once you fix the tags on a few events.</p>')}
 function rankPicks(){const rk=picks.map((p,i)=>({p,i,m:matchOf(p)})).filter(x=>status(x.p).txt!=='Ended'&&fbOf(x.p.title)>=0&&!cantGo(x.p)).sort((a,b)=>b.m.p-a.m.p);
  if(rk.length>4){const ts=thompson(hash(today()));let best=null,bv=-1;rk.slice(3).forEach(x=>{const v=pr(ts,featOf(x.p));if(v>bv){bv=v;best=x}});if(best){best.ex=1;rk.splice(rk.indexOf(best),1);rk.splice(3,0,best)}}
  return rk}
-function swipe(v){const c=nextCard();if(!c)return;const el=$('deck').querySelector('.dk:not(.back)');
+function swipe(v){const c=nextCard();if(!c)return;const el=(obOpen?$('obdeck'):$('deck')).querySelector('.dk:not(.back)');
  const go=()=>save('fb_'+slug(c.t),{kind:'fb',title:c.t,v,deck:true,at:Date.now()});
  if(el&&!RM){el.style.transition='transform .3s var(--ease),opacity .3s';el.style.transform=v<0?'translateX(-130%) rotate(-14deg)':v>1?'translateY(-120%) scale(.9)':'translateX(130%) rotate(14deg)';el.style.opacity=0;setTimeout(go,220)}else go()}
-{let x0=null,el=null,dx=0;const dk=$('deck');
+function bindDrag(dk){let x0=null,el=null,dx=0;
  dk.addEventListener('pointerdown',e=>{el=e.target.closest('.dk:not(.back):not(.done)');if(!el)return;x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
  dk.addEventListener('pointermove',e=>{if(x0===null||!el)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;el.querySelector('.y').style.opacity=Math.max(0,dx/90);el.querySelector('.n').style.opacity=Math.max(0,-dx/90)});
  const end=()=>{if(x0===null||!el)return;x0=null;if(Math.abs(dx)>90)swipe(dx>0?1:-1);else{el.style.transition='';el.style.transform='';el.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}el=null};
  dk.addEventListener('pointerup',end);dk.addEventListener('pointercancel',end)}
+bindDrag($('deck'));bindDrag($('obdeck'));
 $('dNo').onclick=()=>swipe(-1);$('dYes').onclick=()=>swipe(1);$('dLove').onclick=()=>swipe(2);
 $('blkf').onsubmit=e=>{e.preventDefault();const days=$('b-wk').checked?[1,2,3,4,5]:[];const b={name:$('b-name').value.trim()||'Busy',from:$('b-from').value,to:$('b-to').value||$('b-from').value,days,start:$('b-st').value||'00:00',end:$('b-en').value||'23:59'};if(!b.from)return;save('blackouts',{kind:'blackouts',list:[...blk(),b]});toast('Saved. Clashing picks are hidden.')};
 $('blkl').onclick=e=>{const b=e.target.closest('[data-rmb]');if(!b)return;const l=blk().slice();l.splice(+b.dataset.rmb,1);save('blackouts',{kind:'blackouts',list:l})};
 $('tReset').onclick=()=>{if(!confirm('Clear the deck swipes and start the deck again? Your Keep and Not for me on real events stay.'))return;DECK.forEach(d=>{if(items['fb_'+slug(d.t)])del('fb_'+slug(d.t))})};
 $('ranked').onclick=e=>{const r=e.target.closest('.row[data-k]');if(r){panel(null);openDetail(r.dataset.k)}};
-addEventListener('keydown',e=>{if(openPanel!=='tastep'||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowLeft')swipe(-1);if(e.key==='ArrowRight')swipe(1);if(e.key==='ArrowUp'){e.preventDefault();swipe(2)}});
+addEventListener('keydown',e=>{if(obOpen&&!$('obstage').hidden){if(e.key==='ArrowLeft')swipe(-1);if(e.key==='ArrowRight')swipe(1);if(e.key==='ArrowUp'){e.preventDefault();swipe(2)}return}if(openPanel!=='tastep'||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowLeft')swipe(-1);if(e.key==='ArrowRight')swipe(1);if(e.key==='ArrowUp'){e.preventDefault();swipe(2)}});
 
+/* onboarding: taste first, picks after */
+const OBN=12;let obOpen=false,obChecked=false,obMore=false;
+const deckN=()=>DECK.filter(d=>swiped(d.t)).length;
+function maybeOnboard(){if(obChecked)return;obChecked=true;if(items.onboard?.done||deckN()>=OBN)return;obOpen=true;$('ob').hidden=false;document.body.style.overflow='hidden';renderOb()}
+function renderOb(){if(!obOpen)return;const n=deckN(),c=nextCard();const goal=obMore?DECK.length:OBN;
+ $('obprog').style.width=Math.min(100,n/goal*100)+'%';$('obcount').textContent=`${Math.min(n,goal)} of ${goal}`;
+ const done=(n>=OBN&&!obMore)||!c;$('obstage').hidden=done;$('obdone').hidden=!done;
+ if(!done){const left=DECK.filter(d=>!swiped(d.t)&&d!==c);$('obdeck').innerHTML=(left[0]?cardHTML(left[0],1):'')+cardHTML(c);return}
+ const s=FK.map(k=>[k,TM.w[k]-W0[k],TM.w[k]]).filter(x=>!DERIVED.includes(x[0]));
+ const up=s.filter(x=>x[2]>.2).sort((a,b)=>b[2]-a[2]).slice(0,5),dn=s.filter(x=>x[2]<-.2).sort((a,b)=>a[2]-b[2]).slice(0,4);
+ const top=rankPicks().slice(0,3);
+ $('obdone').innerHTML=`<h2>Your taste is set</h2><p class="lede">From ${n} swipes. Every Keep or Not for me on a real event keeps teaching it.</p>
+  <div class="sh"><h3>Pulls you in</h3></div><div class="obl">${up.map(x=>`<span>#${esc(HT[x[0]])}</span>`).join('')||'<span>Still learning</span>'}</div>
+  ${dn.length?`<div class="sh" style="margin-top:4px"><h3>Not your thing</h3></div><div class="obl neg">${dn.map(x=>`<span>#${esc(HT[x[0]])}</span>`).join('')}</div>`:''}
+  ${top.length?`<div class="sh"><h3>First picks for you</h3></div>${top.map(({p,m})=>`<div class="row" style="cursor:default"><span class="score">${Math.round(m.p*100)}</span><span><span class="t">${esc(p.title)}</span><span class="m">${esc(m.why||'')}</span></span><span class="num off">${esc(dayLabel(new Date(p.start)))}</span></div>`).join('')}`:''}
+  <div class="obacts"><button class="btn pri" id="obGo">See my picks</button>${c?`<button class="btn" id="obMore">Keep swiping (${DECK.length-n} more)</button>`:''}</div>`;
+ $('obGo').onclick=finishOb;if($('obMore'))$('obMore').onclick=()=>{obMore=true;renderOb()}}
+function finishOb(){obOpen=false;$('ob').hidden=true;document.body.style.overflow='';save('onboard',{kind:'onboard',done:true,n:deckN(),at:Date.now()});confetti($('openTaste'))}
+$('ob').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(b)swipe(+b.dataset.sw)});
 /* availability: a hard filter, not something the model learns */
 const blk=()=>items.blackouts?.list||[];
 function clash(p){if(!p||!p.start)return null;const d=new Date(p.start);if(isNaN(d))return null;const e=p.end?new Date(p.end):new Date(d.getTime()+2*36e5);const ds=ymd(d);
@@ -1023,14 +1070,15 @@ function toggleTag(title,k,o){const id='tg_'+slug(title);const cur=items[id];con
 try{items=JSON.parse(localStorage.getItem('cp_items')||'{}')}catch(e){}
 renderAll();drawChat();
 $('store').textContent='Saved in this browser until your private cloud store connects.';
-(async()=>{const use=window.claude?.use;if(!use){picksLoaded=true;drawUp();return}
+(async()=>{const use=window.claude?.use;if(!use){picksLoaded=true;drawUp();maybeOnboard();return}
+ setTimeout(maybeOnboard,6000);
  use('sample').then(s=>{sample=s}).catch(()=>{});
  use('mcp').then(m=>{mcp=m;drawUp();loadPicks()}).catch(()=>{picksLoaded=true;drawUp()});
  try{const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
   const c=db.collection('data/users/'+id);const t=setTimeout(()=>{$('store').textContent='Cloud store is slow to answer; showing what this browser has.'},10000);
   c.onSnapshot(snap=>{clearTimeout(t);if(snap.metadata?.fromCache&&!snap.docs.length)return;const local=items;col=c;items={};snap.docs.forEach(d=>{items[d.id]={...d.data()}});
    if(!snap.docs.length&&!snap.metadata?.fromCache&&Object.keys(local).length){Object.entries(local).forEach(([k,v])=>c.doc(k).set(v).catch(()=>{}));items=local}
-   $('store').textContent='Private to you, synced across your devices.';renderAll();buildPins()},err=>{clearTimeout(t);$('store').textContent='Cloud store unavailable; saving in this browser.'})
+   $('store').textContent='Private to you, synced across your devices.';renderAll();buildPins();maybeOnboard()},err=>{clearTimeout(t);$('store').textContent='Cloud store unavailable; saving in this browser.';maybeOnboard()})
  }catch(e){}})();
 }
 </script>
