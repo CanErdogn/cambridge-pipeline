@@ -832,7 +832,23 @@ const DECK=[
  ['Weekend hackathon','Teams build something from Friday to Sunday.','career learn seated weekend mit','0'],
  ['Sailing on the Charles','An afternoon in small boats from the MIT pavilion.','sport play outdoor day small mit learn','0'],
  ['Paint and wine night','Canvases, a teacher, a bottle each.','arts learn drinks seated small','1'],
- ['Campus comedy show','Student stand-up, then the bar.','arts seated drinks mit harv late','0']
+ ['Campus comedy show','Student stand-up, then the bar.','arts seated drinks mit harv late','0'],
+ ['HBS spring formal','Once-a-year black tie at Spangler, tickets sell out.','gala dressy big party mingle bschool harv late weekend annual flagship limited','3'],
+ ['MIT Sloan ski trip','A weekend in Utah with 200 MBAs, booked months ahead.','sport play trip outdoor party big mingle bschool mit weekend annual limited','3'],
+ ['Head of the Charles watch party','The year\'s biggest regatta, tents on the riverbank.','sport watch outdoor party drinks big mingle day weekend annual flagship mit harv','1'],
+ ['Intramural soccer final','Your team\'s playoff game, crowd from both schools.','sport play big mit harv day weekend','0'],
+ ['Wine dinner with HBS alumni','Ten seats, a chef\'s menu, mostly second-year MBAs.','food drinks small dressy bschool harv limited','3'],
+ ['Spinning class then smoothies','45 minutes of cycling, a short hang after.','sport play small day mit recur','1'],
+ ['Harvard Lowell House opera','A student opera in the dining hall, once a year.','arts seated big harv dressy annual','1'],
+ ['Sloan C-Function','Thursday-night Sloan party, a different theme each week.','party drinks big mingle bschool mit late recur','1'],
+ ['Diwali gala at MIT','Dinner, dance performances and dressing up.','gala food dance big mingle dressy mit late annual flagship','2'],
+ ['Founder dinner, invite only','Twelve founders and investors at a Kendall restaurant.','career food small dressy mingle mit limited','2'],
+ ['Saturday hike in the White Mountains','A van from campus, a summit, a diner on the way back.','sport play outdoor trip small mingle day weekend far','1'],
+ ['Museum of Fine Arts late night','DJ and drinks in the galleries, mostly Boston crowd.','arts party drinks big mingle late far open','2'],
+ ['Rowing team pub night','The club crew team takes over a Central Square bar.','sport mingle party drinks mit harv late','0'],
+ ['Physics colloquium','Visiting professor, Q&A, cookies after.','talk seated mit','0'],
+ ['Harvard hockey vs Yale','A packed rink and a bar after.','sport watch big party drinks harv late annual','1'],
+ ['Rooftop pool party in the Seaport','Summer daytime party, open to anyone with a ticket.','party drinks big mingle day weekend far open','3']
 ].map(([t,d,tags,c])=>{const f={};tags.split(' ').forEach(k=>f[k]=1);f.cost=+c/3;return {t,d,f:cross(f)}});
 const DT=new Set(DECK.map(x=>x.t));
 const KW=[['sport',/\bski|snowboard|sail|run club|running|rowing|\bcrew\b|volley|climb|boulder|pickle|tennis|squash|soccer|basketball|hockey|league|\brace\b|\b5k\b|marathon|athlet|sport|yoga|hike|skat|swim|fitness|frisbee/],
