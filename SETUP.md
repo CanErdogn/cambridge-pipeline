@@ -10,7 +10,7 @@ You need a Firebase project (accounts and storage), a Vercel project (the websit
 5. In **Project settings**, under **Your apps**, add a web app. Copy `apiKey`, `authDomain`, `projectId` and `appId` into `firebase-config.json` and commit it. These values are public by design; the rules protect the data.
 
 ## 2. Vercel
-1. At https://vercel.com/new, import this repository. `vercel.json` already holds the settings.
+1. Merge this branch into `main` first, because Vercel publishes `main`. Then import the repository at https://vercel.com/new. `vercel.json` already holds the settings.
 2. For the coach, flyer reading and live search, add `ANTHROPIC_API_KEY` under **Environment Variables**. Without it the rest still works.
 3. Deploy, then copy the site's address.
 4. Back in Firebase, open **Authentication > Settings > Authorized domains** and add that address without `https://`.
