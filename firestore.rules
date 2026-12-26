@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everything a person saves lives under their own id. Nobody else can read or write it.
+    match /users/{uid}/{collection}/{doc} {
+      allow read, write: if request.auth != null && request.auth.uid == uid
+        && collection in ['items', 'events'];
+    }
+    // Daily count of Claude requests, one doc per person per day. It can only go up by one.
+    match /usage/{id} {
+      function mine() {
+        return request.auth != null && id.matches(request.auth.uid + '_[0-9]{4}-[0-9]{2}-[0-9]{2}');
+      }
+      function onlyCount() { return request.resource.data.keys().hasOnly(['n']); }
+      allow get: if mine();
+      allow create: if mine() && onlyCount() && request.resource.data.n == 1;
+      allow update: if mine() && onlyCount() && request.resource.data.n == resource.data.n + 1;
+    }
+  }
+}

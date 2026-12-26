@@ -1,0 +1,35 @@
+<style>
+.gate{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:24px 16px;background:radial-gradient(120% 60% at 50% 0%,rgba(218,41,28,.2),transparent 60%),var(--bg)}
+.gatein{width:min(420px,100%);margin:auto;display:grid;gap:14px}
+.gatein h1{font:800 clamp(48px,13vw,68px)/.88 var(--disp);text-transform:uppercase;margin:8px 0 0}
+.gatein p{margin:0}.gform{display:grid;gap:14px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;width:100%;border:0;border-radius:5px;background:#fff;color:#1f1f1f;font-weight:600;font-size:16px}
+.gbtn:hover{background:#f1f1f1}.gbtn:disabled{opacity:.6}
+#gmsg{min-height:1.45em;color:var(--redk)}
+.acctb{border-radius:50%;width:36px;height:36px;border:0;background:var(--red);color:#fff;font-weight:800;margin:0 4px;flex:none}
+#acctd p{margin:0 0 14px;overflow-wrap:anywhere}#acctd .stack{display:grid;gap:8px}
+</style>
+<div id="gate" class="gate">
+ <div class="gatein">
+  <svg width="54" height="54" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#da291c"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#f3e9d6" stroke-width="2"/><path d="M16 22.2s-5.6-3.3-5.6-7.3a3 3 0 0 1 5.6-1.6 3 3 0 0 1 5.6 1.6c0 4-5.6 7.3-5.6 7.3z" fill="#f3e9d6"/></svg>
+  <h1>Cambridge pipeline</h1>
+  <p class="mut" id="gload">Loading…</p>
+  <div id="gform" class="gform" hidden>
+   <p class="mut">What's on around MIT and Harvard, ranked to your taste, with a private place to keep track of the people you meet.</p>
+   <button class="gbtn" id="gbtn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+   <p class="sm" id="gmsg" role="alert"></p>
+   <p class="mut sm">First time here? This makes your account. Other people using the app can't see what you save. The person who runs it can open the database, so use nicknames. Anything you send the coach goes to Anthropic's Claude to be answered.</p>
+  </div>
+ </div>
+</div>
+<dialog id="acctd">
+ <h2 class="hd">Your account</h2>
+ <p class="mut" id="acctmail"></p>
+ <div class="stack">
+  <button class="btn" id="acctout">Sign out</button>
+  <button class="btn" id="acctdel">Delete account</button>
+  <div id="acctsure" class="stack" hidden><p style="margin:6px 0 0">This erases your people, taste, outings and events for good. Google will ask you to confirm it's you.</p><button class="btn pri" id="acctyes">Delete everything</button><button class="btn" id="acctno">Keep my account</button></div>
+  <p class="sm" id="acctmsg" role="alert" style="margin:0;color:var(--redk)"></p>
+  <button class="btn" id="acctx">Close</button>
+ </div>
+</dialog>

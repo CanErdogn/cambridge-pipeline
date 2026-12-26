@@ -11,6 +11,9 @@ A personal dating app for life around MIT and Harvard, built as a Claude artifac
 ## Setup
 Open `index.html` as a Claude artifact. Set `PICKS` in `index.html` to the ID of a Google Calendar you own that holds your event picks, and allow the Google Calendar connector when the page asks.
 
+## Website with accounts
+The same app also builds as a normal website where people sign in with Google and get a private account. See [SETUP.md](SETUP.md).
+
 ## Files
 - `index.html` – the whole app. Uses the Claude artifact runtime (`claude.use('sample' | 'mcp' | 'db' | 'user')`).
 - `build_map.py` – builds `basemap.json` (simplified streets, buildings, parks, water, T stops) from https://github.com/cambridgegis/cambridgegis_data. Needs `shapely`.
